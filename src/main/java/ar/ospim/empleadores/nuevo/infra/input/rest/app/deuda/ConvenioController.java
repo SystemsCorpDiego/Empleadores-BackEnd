@@ -58,7 +58,7 @@ public class ConvenioController {
 	
 	
 	@PostMapping(value = "")
-	public ResponseEntity<ConvenioDto>  generar(@PathVariable("empresaId") Integer empresaId,  @RequestBody @Valid ConvenioAltaDto convenio) {
+	public ResponseEntity<ConvenioDto> generar(@PathVariable("empresaId") Integer empresaId, @RequestBody @Valid ConvenioAltaDto convenio) {
 		
 		convenio.setEmpresaId(empresaId);
 		log.debug( "ConvenioController.generar - convenio " + convenio.toString() );  

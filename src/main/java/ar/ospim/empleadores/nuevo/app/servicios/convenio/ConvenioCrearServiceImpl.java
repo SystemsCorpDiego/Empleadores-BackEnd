@@ -20,10 +20,6 @@ import ar.ospim.empleadores.nuevo.infra.out.store.ConvenioStorage;
 import ar.ospim.empleadores.nuevo.infra.out.store.enums.ConvenioEstadoEnum;
 import ar.ospim.empleadores.nuevo.infra.out.store.repository.EmpresaRepository;
 import ar.ospim.empleadores.nuevo.infra.out.store.repository.entity.Convenio;
-import ar.ospim.empleadores.nuevo.infra.out.store.repository.entity.ConvenioActa;
-import ar.ospim.empleadores.nuevo.infra.out.store.repository.entity.ConvenioAjuste;
-import ar.ospim.empleadores.nuevo.infra.out.store.repository.entity.ConvenioPeriodoDetalle;
-import ar.ospim.empleadores.nuevo.infra.out.store.repository.entity.ConvenioSeteo;
 import ar.ospim.empleadores.nuevo.infra.out.store.repository.entity.Empresa;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +32,7 @@ public class ConvenioCrearServiceImpl implements ConvenioCrearService {
 	private final MessageSource messageSource;
 	private final EmpresaRepository empresaRepository;
 	private final FormaPagoService formaPagoService;
+	private final ConvenioTotalesService convenioTotalesService;
 	private final ConvenioStorage storage;
 	private final DateTimeProvider dateTimeProvider;
 	private final ConvenioCuotasCalcular cuotasCalcular;
@@ -78,7 +75,7 @@ public class ConvenioCrearServiceImpl implements ConvenioCrearService {
 		 detalleService.runActas(convenio, dto.getActas());
 		 detalleService.runAjustes(convenio, dto.getAjustes());
 		 detalleService.runPeriodos(convenio, dto.getDdjjs());
-		 actualizarTotales(convenio);
+		 convenioTotalesService.actualizarTotales(convenio);
 
 		 return convenio;
 	}
@@ -128,54 +125,10 @@ public class ConvenioCrearServiceImpl implements ConvenioCrearService {
 		
 		return convenio;
 	}
-	
-	
- 
-
-	private void actualizarTotales(Convenio convenio) {
-		BigDecimal capitalDeuda = BigDecimal.ZERO;
-		BigDecimal interesDeuda = BigDecimal.ZERO;
-		BigDecimal saldoAFavorDeuda = BigDecimal.ZERO;
-		
-		 if ( convenio.getActas() != null ) {
-			 for (ConvenioActa ca:  convenio.getActas()) {
-				 if ( ca.getActa() != null ) {
-					 if ( ca.getActa().getCapital() != null )
-						 capitalDeuda = capitalDeuda.add(ca.getActa().getCapital());
-					 if ( ca.getActa().getInteres() != null )
-						 capitalDeuda = capitalDeuda.add(ca.getActa().getInteres());
-					 if ( ca.getActa().getInteresEmpleadores() != null )
-						 capitalDeuda = capitalDeuda.add(ca.getActa().getInteresEmpleadores());
-				 }
-			 }
-		 }
-		 
-		 if ( convenio.getPeriodos() != null ) {
-			 for (ConvenioPeriodoDetalle cp:  convenio.getPeriodos()) {
-				 if ( cp.getImporte()!=null)
-					 capitalDeuda = capitalDeuda.add(cp.getImporte());
-				 if ( cp.getInteres()!=null)
-					 capitalDeuda = capitalDeuda.add(cp.getInteres());
-			 }
-		 }			 
-		 
-		if ( convenio.getAjustes() != null ) { 
-				for (ConvenioAjuste caj:  convenio.getAjustes()) {
-					if ( caj.getImporte()  != null )
-						saldoAFavorDeuda = saldoAFavorDeuda.add(caj.getImporte());
-				}
-		}
-		 
-		 convenio.setImporteSaldoFavor(saldoAFavorDeuda);		 
-		 convenio.setImporteDeuda(capitalDeuda);
-		 convenio.setImporteIntereses(interesDeuda);
-	}
 
 	public List<Convenio> get(ConvenioConsultaFiltroDto filtro) {
 		List<Convenio> lst = null;		
 		lst = storage.get(filtro);		
 		return lst;
 	}
-	
-	
 }

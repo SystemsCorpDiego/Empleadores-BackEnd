@@ -40,7 +40,6 @@ public interface ConvenioService {
 	public ConvenioCuotaCheque generar(ConvenioCuotaChequeAltaDto cheque);
 	public ConvenioCuotaCheque actualizarCuotaCheque(ConvenioCuotaChequeAltaDto cheque);
 	
-	
 	public  void borrarActa(Integer empresaId, Integer convenioId, Integer actaId);
 	public  ConvenioActa asignarActa(Integer empresaId, Integer convenioId, Integer actaId);
 	

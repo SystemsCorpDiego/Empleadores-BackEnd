@@ -22,11 +22,7 @@ import ar.ospim.empleadores.nuevo.infra.input.rest.app.deuda.dto.ConvenioModiDto
 import ar.ospim.empleadores.nuevo.infra.input.rest.app.deuda.dto.PlanPagoDto;
 import ar.ospim.empleadores.nuevo.infra.input.rest.app.deuda.mapper.ConvenioMapper;
 import ar.ospim.empleadores.nuevo.infra.out.store.ConvenioStorage;
-import ar.ospim.empleadores.nuevo.infra.out.store.repository.EmpresaRepository;
 import ar.ospim.empleadores.nuevo.infra.out.store.repository.entity.Convenio;
-import ar.ospim.empleadores.nuevo.infra.out.store.repository.entity.ConvenioActa;
-import ar.ospim.empleadores.nuevo.infra.out.store.repository.entity.ConvenioAjuste;
-import ar.ospim.empleadores.nuevo.infra.out.store.repository.entity.ConvenioPeriodoDetalle;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -39,6 +35,7 @@ public class ConvenioActualizarServiceImpl implements ConvenioActualizarService 
 	
 	private final ConvenioStorage storage;	
 	private final FormaPagoService formaPagoService;
+	private final ConvenioTotalesService convenioTotalesService; 
 	private final ConvenioInteresService convenioInteresService;
 	private final ConvenioCuotasCalcular cuotasCalcular;
 	private final ConvenioDetalleService detalleService;
@@ -55,56 +52,20 @@ public class ConvenioActualizarServiceImpl implements ConvenioActualizarService 
 		
 		convenio.setUpdatedBy( SecurityContextUtils.getUserDetails().userId  );
 		
+		detalleService.runPeriodos(convenio, dto.getDdjjs() );
 		detalleService.runActas(convenio, dto.getActas());
 		detalleService.runAjustes(convenio, dto.getAjustes());
-		detalleService.runPeriodos(convenio, dto.getDdjjs() );
-		actualizarTotales(convenio);
-		
+
 		PlanPagoDto planPagoNew = mapper.run2(dto);
 		cuotasCalcular.run(convenio, planPagoNew);
+		
+		convenioTotalesService.actualizarTotales(convenio);
 		
 		convenio = storage.guardar(convenio);		
 		return convenio;
 	}
 	
-	 
-	private void actualizarTotales(Convenio convenio) {
-		BigDecimal capitalDeuda = BigDecimal.ZERO;		
-		BigDecimal saldoAFavorDeuda = BigDecimal.ZERO;
-		BigDecimal interesDeuda = BigDecimal.ZERO;
-		
-		 if ( convenio.getActas() != null ) {
-			 for (ConvenioActa ca:  convenio.getActas()) {
-				 if ( ca.getActa() != null ) {
-					 if ( ca.getActa().getCapital() != null )
-						 capitalDeuda = capitalDeuda.add(ca.getActa().getCapital());
-					 if ( ca.getActa().getInteres() != null )
-						 capitalDeuda = capitalDeuda.add(ca.getActa().getInteres());
-				 }
-			 }
-		 }
-		 
-		 if ( convenio.getPeriodos() != null ) {
-			 for (ConvenioPeriodoDetalle cp:  convenio.getPeriodos()) {
-				 if ( cp.getImporte()!=null)
-					 capitalDeuda = capitalDeuda.add(cp.getImporte());
-				 if ( cp.getInteres()!=null)
-					 capitalDeuda = capitalDeuda.add(cp.getInteres());
-			 }
-		 }			 
-		 
-		if ( convenio.getAjustes() != null ) { 
-				for (ConvenioAjuste caj:  convenio.getAjustes()) {
-					if ( caj.getImporte()  != null )
-						saldoAFavorDeuda = saldoAFavorDeuda.add(caj.getImporte());
-				}
-		}
-		 
-		
-		 convenio.setImporteSaldoFavor(saldoAFavorDeuda);		 
-		 convenio.setImporteDeuda(capitalDeuda);	
-		 convenio.setImporteIntereses(interesDeuda);
-	}
+
 	
 	private void validarActualizacion(ConvenioModiDto dto, Integer empresaId, String cuit) {
 		

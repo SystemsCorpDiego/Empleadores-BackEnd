@@ -31,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 public class ConvenioCuotasCalcularImpl implements ConvenioCuotasCalcular {
 
 	private final MessageSource messageSource;
+	private final ConvenioTotalesService convenioTotalesService;
 	private final ConvenioCuotaChequeRepository convenioCuotaChequeRepository;
 	private final ConvenioCuotaRepository convenioCuotaRepository;
 	private final ConvenioStorage storage;
@@ -40,11 +41,13 @@ public class ConvenioCuotasCalcularImpl implements ConvenioCuotasCalcular {
 	
 	@Override
 	public Convenio run(Convenio convenio, PlanPagoDto planPago) {
+		// Modificacion de Convenio
+		// convenio tiene un plan Pago => se actualiza al NUEVO
+		
 		boolean esAlta = false;
 		if ( convenio.getId() == null) 
 			esAlta = true;
 
-		// modificacion: convenio tiene un plan Pago Viejo => se actualiza al NUEVO 
 		convenio.setIntencionDePago( planPago.getIntencionPago() );
 		convenio.setMedioPago(planPago.getMedioPago());
 		
@@ -94,11 +97,11 @@ public class ConvenioCuotasCalcularImpl implements ConvenioCuotasCalcular {
 	
 	@Override
 	public Convenio run(Convenio convenio) {
+		// Alta de Convenio: se debe construir un plan de Pago.-  
 		boolean esAlta = false;
 		if ( convenio.getId() == null ) 
 			esAlta = true;
 		
-		// alta: convenio tiene un plan Pago a construir 
 		actualizarCuotas(convenio);		
 		
 		if ( !esAlta )
@@ -211,7 +214,7 @@ public class ConvenioCuotasCalcularImpl implements ConvenioCuotasCalcular {
 	
 	private void actualizarCuotas(Convenio convenio) {
 		ConvenioCuota cuota = null;
-		BigDecimal capital = getCapitalConvenio(convenio);
+		BigDecimal capital = convenioTotalesService.calcularCapital(convenio);
 		BigDecimal totalInteres = BigDecimal.ZERO; 
 		Integer cantiCuotas = convenio.getCuotasCanti();
 		LocalDate vencimiento = convenio.getIntencionDePago();
@@ -227,14 +230,4 @@ public class ConvenioCuotasCalcularImpl implements ConvenioCuotasCalcular {
 		convenio.setImporteIntereses( totalInteres );
 	}
 	
-	private BigDecimal getCapitalConvenio(Convenio convenio) {
-		BigDecimal importe = BigDecimal.ZERO;
-		if ( convenio.getImporteDeuda() != null)
-			importe = importe.add(convenio.getImporteDeuda());
-		
-		if ( convenio.getImporteSaldoFavor() != null)
-			importe = importe.subtract(convenio.getImporteSaldoFavor());
-		return importe;
-	}
-
 }
