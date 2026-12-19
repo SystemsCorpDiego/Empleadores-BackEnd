@@ -44,9 +44,9 @@ public class ConvenioCrearServiceImpl implements ConvenioCrearService {
 	public Convenio run(ConvenioAltaDto dto) { 
 			 Convenio convenio = armarConvenio(dto);
 			 
-			 cuotasCalcular.run( convenio );
-
 			 validarAlta(convenio);
+
+			 cuotasCalcular.run( convenio );
 
 			 convenio = guardarConvenio(convenio);
 			 return convenio; 

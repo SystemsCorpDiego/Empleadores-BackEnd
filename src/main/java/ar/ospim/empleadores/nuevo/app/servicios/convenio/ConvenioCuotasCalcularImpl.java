@@ -173,7 +173,6 @@ public class ConvenioCuotasCalcularImpl implements ConvenioCuotasCalcular {
 			cuota.setInteres( BigDecimal.ZERO );
 		}
 		
-		
 		lst.add(cuota);
 		
 		for ( cuotaNro = 2;  cuotaNro<=cuotas;  cuotaNro++) {
@@ -215,6 +214,13 @@ public class ConvenioCuotasCalcularImpl implements ConvenioCuotasCalcular {
 	private void actualizarCuotas(Convenio convenio) {
 		ConvenioCuota cuota = null;
 		BigDecimal capital = convenioTotalesService.calcularCapital(convenio);
+
+		//Descuento Saldo a Favor antes de calcular Cuotas
+		if ( convenio.getImporteSaldoFavor() != null 
+				&& convenio.getImporteSaldoFavor().compareTo(BigDecimal.ZERO)>0 ) {
+			capital = capital.subtract(convenio.getImporteSaldoFavor());
+		}
+				
 		BigDecimal totalInteres = BigDecimal.ZERO; 
 		Integer cantiCuotas = convenio.getCuotasCanti();
 		LocalDate vencimiento = convenio.getIntencionDePago();
