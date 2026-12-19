@@ -342,8 +342,8 @@ public class ConvenioServiceImpl implements ConvenioService {
 		return ajuste;
 	}
 
-	private Convenio calcularConvenioImportes(Convenio convenio) {
-		// Recalcula los importes del convenio ( tabla convenio y convenio_cuota
+	private Convenio calcularCuotasImporte(Convenio convenio) {
+		// Recalcula los importes de Cuotas del convenio ( tabla convenio y convenio_cuota
 		convenioTotalesService.actualizarTotales(convenio);
 
 		BigDecimal capital = convenio.getImporteDeuda();
@@ -382,7 +382,7 @@ public class ConvenioServiceImpl implements ConvenioService {
 		// Actas, DDJJ y Ajustes.-
 		// Los importes estan en tabla convenio y convenio_cuotas
 
-		convenio = calcularConvenioImportes(convenio);
+		convenio = calcularCuotasImporte(convenio);
 
 		// storage.guardar(convenio);
 		for (ConvenioCuota reg : convenio.getCuotas()) {

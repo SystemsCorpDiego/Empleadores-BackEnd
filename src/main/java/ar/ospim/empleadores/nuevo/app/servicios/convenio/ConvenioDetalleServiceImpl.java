@@ -55,7 +55,7 @@ public class ConvenioDetalleServiceImpl implements ConvenioDetalleService {
 		for(Integer regDto : dto) {
 			existe = false;
 			for(ConvenioActa regDeta : deta) {
-				if( regDeta.getId().equals(regDto) )
+				if( esMismaActa(regDeta, regDto) )
 						existe = true;
 			}
 			if( !existe ) { //alta
@@ -73,7 +73,7 @@ public class ConvenioDetalleServiceImpl implements ConvenioDetalleService {
 		for(ConvenioActa regDeta : deta) {
 			existe = false;
 			for(Integer regDto : dto) {
-				if( regDeta.getId().equals(regDto) )
+				if( esMismaActa(regDeta, regDto) )
 					existe = true;
 			}
 			if( !existe ) { //baja
@@ -115,7 +115,7 @@ public class ConvenioDetalleServiceImpl implements ConvenioDetalleService {
 		for(Integer regDto : dto) {
 			existe = false;
 			for(ConvenioAjuste regDeta : deta) {
-				if( regDeta.getId().equals(regDto) )
+				if( esMismoAjuste(regDeta, regDto) )
 						existe = true;
 			}
 			if( !existe ) { //alta
@@ -139,7 +139,7 @@ public class ConvenioDetalleServiceImpl implements ConvenioDetalleService {
 		for(ConvenioAjuste regDeta : deta) {
 			existe = false;
 			for(Integer regDto : dto) {
-				if( regDeta.getId().equals(regDto) )
+				if( esMismoAjuste(regDeta, regDto) )
 					existe = true;
 			}
 			if( !existe ) { //baja
@@ -246,6 +246,15 @@ public class ConvenioDetalleServiceImpl implements ConvenioDetalleService {
 		return convenio;
 	}
 	
+	// Los ids que llegan en el DTO son de ActaMolineros / Ajuste (no de ConvenioActa / ConvenioAjuste).-
+	private boolean esMismaActa(ConvenioActa reg, Integer actaId) {
+		return reg.getActa() != null && reg.getActa().getId() != null && reg.getActa().getId().equals(actaId);
+	}
+
+	private boolean esMismoAjuste(ConvenioAjuste reg, Integer ajusteId) {
+		return reg.getAjuste() != null && reg.getAjuste().getId() != null && reg.getAjuste().getId().equals(ajusteId);
+	}
+
 	private Boolean detallePeriodosEquals(ConvenioPeriodoDetalle reg, String dto) {
 		LocalDate regPeriodo;
 		String regAporte;
