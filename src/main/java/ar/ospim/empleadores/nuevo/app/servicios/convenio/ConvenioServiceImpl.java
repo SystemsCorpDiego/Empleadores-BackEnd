@@ -346,26 +346,9 @@ public class ConvenioServiceImpl implements ConvenioService {
 		// Recalcula los importes de Cuotas del convenio ( tabla convenio y convenio_cuota
 		convenioTotalesService.actualizarTotales(convenio);
 
-		BigDecimal capital = convenio.getImporteDeuda();
-		BigDecimal interes = BigDecimal.ZERO;
-		Integer cantiCuotas = convenio.getCuotasCanti();
-		LocalDate vencimiento = convenio.getIntencionDePago();
-
-		// TODO: aca hay que usar Intereses Seteo de Convenios
-
-		List<CalcularCuotasCalculadaDto> lstCuotas = cuotasCalcular.run(convenio.getEmpresa().getCuit(), capital,
-				cantiCuotas, vencimiento);
-		for (CalcularCuotasCalculadaDto regCuotaNew : lstCuotas) {
-			for (ConvenioCuota regCuota : convenio.getCuotas()) {
-				if (regCuota.getCuotaNro().equals(regCuotaNew.getNumero())) {
-					regCuota.setImporte(regCuotaNew.getImporte());
-					regCuota.setInteres(regCuotaNew.getInteres());
-					interes = interes.add(regCuotaNew.getInteres());
-				}
-			}
-		}
-
-		convenio.setImporteIntereses(interes);
+		// Mismo calculo que Alta y Modificacion: descuenta el Saldo a Favor del capital
+		// y recalcula importe, interes y vencimiento de cada cuota.-
+		convenio = cuotasCalcular.run(convenio);
 
 		return convenio;
 	}

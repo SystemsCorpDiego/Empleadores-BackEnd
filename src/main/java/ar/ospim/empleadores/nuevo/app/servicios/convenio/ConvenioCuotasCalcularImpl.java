@@ -213,12 +213,15 @@ public class ConvenioCuotasCalcularImpl implements ConvenioCuotasCalcular {
 	
 	private void actualizarCuotas(Convenio convenio) {
 		ConvenioCuota cuota = null;
-		BigDecimal capital = convenioTotalesService.calcularCapital(convenio);
+		BigDecimal capital = convenioTotalesService.calcularCapital(convenio); 
 
-		//Descuento Saldo a Favor antes de calcular Cuotas
-		if ( convenio.getImporteSaldoFavor() != null 
-				&& convenio.getImporteSaldoFavor().compareTo(BigDecimal.ZERO)>0 ) {
-			capital = capital.subtract(convenio.getImporteSaldoFavor());
+		//Descuento Saldo a Favor antes de calcular Cuotas.-
+		//Se calcula desde los ajustes (no se lee convenio.importeSaldoFavor): en la modificacion
+		//ese campo todavia tiene el valor de la base, anterior a sincronizar los ajustes.-
+		BigDecimal saldoAFavor = convenioTotalesService.calcularSaldoAFavor(convenio);
+		convenio.setImporteSaldoFavor(saldoAFavor);
+		if ( saldoAFavor.compareTo(BigDecimal.ZERO)>0 ) {
+			capital = capital.subtract(saldoAFavor);
 		}
 				
 		BigDecimal totalInteres = BigDecimal.ZERO; 
