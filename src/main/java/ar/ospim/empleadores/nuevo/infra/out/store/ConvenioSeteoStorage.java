@@ -19,11 +19,9 @@ public interface ConvenioSeteoStorage {
 	public Optional<ConvenioSeteo> findContenido(LocalDate desde);
 	public Optional<ConvenioSeteo> findContenido(LocalDate desde, Integer id);
 	public Optional<ConvenioSeteo> findContenidoGeneral(LocalDate desde);
+	public Optional<ConvenioSeteo> findSolapado(String cuit, LocalDate desde, LocalDate hasta, Integer id);
 	
-	public ConvenioSeteo findVigente(String codigo, LocalDate periodo);
-	
-	public List<ConvenioSeteo> getVigentes(LocalDate periodo);
-
+ 
 	public  BigDecimal calcularInteres(String cuit, BigDecimal capital, LocalDate desde, LocalDate hasta);
 	
 }

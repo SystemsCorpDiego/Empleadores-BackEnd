@@ -29,18 +29,7 @@ public class ConvenioSeteoStorageImpl implements ConvenioSeteoStorage {
 	public void deleteById(Integer id) {
 		repository.deleteById(id);
 	}
-
-	@Override
-	public ConvenioSeteo findVigente(String codigo, LocalDate periodo) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public List<ConvenioSeteo> getVigentes(LocalDate periodo) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+ 
 
 	@Override
 	public ConvenioSeteo get(Integer id) {
@@ -75,6 +64,13 @@ public class ConvenioSeteoStorageImpl implements ConvenioSeteoStorage {
 	@Override
 	public Optional<ConvenioSeteo> findContenidoGeneral(LocalDate desde) {
 		return repository.findContenidoGeneral(desde);		
+	}
+
+	@Override
+	public Optional<ConvenioSeteo> findSolapado(String cuit, LocalDate desde, LocalDate hasta, Integer id) {
+		if ( cuit == null )
+			return repository.findSolapadoGeneral(desde, hasta, id);
+		return repository.findSolapado(cuit, desde, hasta, id);
 	}
 
 	public  BigDecimal calcularInteres(String cuit, BigDecimal capital, LocalDate desde, LocalDate hasta) {

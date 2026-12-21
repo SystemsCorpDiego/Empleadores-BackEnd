@@ -61,6 +61,30 @@ public interface ConvenioSeteoRepository extends JpaRepository< ConvenioSeteo, I
 			nativeQuery = true
 			)
 	Optional<ConvenioSeteo> findContenidoGeneral( LocalDate desde );
+
+	// Solapamiento de vigencias: dos rangos se pisan si cada uno empieza antes de que termine el otro.-
+	// hasta NULL = sin fin. Para un alta, id = 0 (no excluye ningun registro).-
+	@Query(value ="select * FROM convenio_seteo i "
+			+ " where i.cuit IS NULL "
+			+ " and     i.id <> ?3 "
+			+ " and     i.desde <= ?2 "
+			+ " and     COALESCE(i.hasta, DATE '9999-12-31') >= ?1 "
+			+ " order by i.id "
+			+ " LIMIT 1 ",
+			nativeQuery = true
+			)
+	Optional<ConvenioSeteo> findSolapadoGeneral(LocalDate desde, LocalDate hasta, Integer id);
+
+	@Query(value ="select * FROM convenio_seteo i "
+			+ " where i.cuit = ?1 "
+			+ " and     i.id <> ?4 "
+			+ " and     i.desde <= ?3 "
+			+ " and     COALESCE(i.hasta, DATE '9999-12-31') >= ?2 "
+			+ " order by i.id "
+			+ " LIMIT 1 ",
+			nativeQuery = true
+			)
+	Optional<ConvenioSeteo> findSolapado(String cuit, LocalDate desde, LocalDate hasta, Integer id);
 	
 	
 	@Query( value ="select getintereses_convenio as interes from public.getintereses_convenio(?1, ?2, ?3, cast(?4 as date) , cast(?5 as date) )" ,

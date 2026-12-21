@@ -8,6 +8,7 @@ import java.util.Optional;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
+import ar.ospim.empleadores.comun.dates.DateTimeProvider;
 import ar.ospim.empleadores.comun.exception.BusinessException;
 import ar.ospim.empleadores.exception.CommonEnumException;
 import ar.ospim.empleadores.nuevo.app.servicios.empresa.EmpresaService;
@@ -21,9 +22,12 @@ import lombok.extern.slf4j.Slf4j;
 @AllArgsConstructor
 public class ConvenioSeteoServiceImpl implements ConvenioSeteoService {
 	
+	private static final LocalDate VIGENCIA_SIN_FIN = LocalDate.of(9999, 12, 31);
+
 	private final MessageSource messageSource;
 	private final ConvenioSeteoStorage storage;
 	private final EmpresaService empresaService;
+	private final DateTimeProvider dtProvider;
 	
 	
 	@Override
@@ -66,11 +70,7 @@ public class ConvenioSeteoServiceImpl implements ConvenioSeteoService {
 		storage.deleteById(id);
 	}
 	
-	@Override
-	public List<ConvenioSeteo> findVigentes(LocalDate periodo) {
-		return storage.getVigentes(periodo);		
-	}
-
+ 
 	@Override
 	public ConvenioSeteo get(Integer id) {
 		return storage.get(id);				
@@ -114,30 +114,20 @@ public class ConvenioSeteoServiceImpl implements ConvenioSeteoService {
 	}
 	
 	private void validarVigenciaSolapada(ConvenioSeteo reg) {
-		LocalDate vigencia =  reg.getDesde();		
-		validarVigenciaSolapada(reg.getCuit(), vigencia, reg.getId());
-		vigencia =  reg.getHasta();
-		if ( vigencia == null)
-			vigencia = LocalDate.now().plusYears(9000);
-		validarVigenciaSolapada(reg.getCuit(), vigencia, reg.getId());
-	}
-	
-	private void validarVigenciaSolapada(String cuit, LocalDate vigencia, Integer id) {
-		Optional<ConvenioSeteo> cons;
-		if ( cuit == null) {
-			if ( id != null) {
-				cons = storage.findContenido(vigencia, id);
-			} else {
-				cons = storage.findContenido(vigencia);
-			}
-		} else {
-			if ( id != null) {
-				cons = storage.findContenido(cuit, vigencia, id);
-			} else {
-				cons = storage.findContenido(cuit, vigencia);
-			}
+		// Se controla el rango completo (no solo sus extremos): asi se detecta tambien
+		// un rango nuevo que envuelve a uno existente.-
+		LocalDate desde = reg.getDesde();
+		LocalDate hasta = reg.getHasta() != null ? reg.getHasta() : VIGENCIA_SIN_FIN;
+
+		if ( hasta.isBefore(desde) ) {
+			String errorMsg = messageSource.getMessage(ConvenioEnumException.SETEO_VIGENCIA_HASTA_MENOR_DESDE.getMsgKey(), null, new Locale("es"));
+			throw new BusinessException(ConvenioEnumException.SETEO_VIGENCIA_HASTA_MENOR_DESDE.name(),
+					String.format(errorMsg, dtProvider.getDateToString(reg.getHasta()), dtProvider.getDateToString(desde)));
 		}
-		
+
+		Integer id = reg.getId() != null ? reg.getId() : 0;
+		Optional<ConvenioSeteo> cons = storage.findSolapado(reg.getCuit(), desde, hasta, id);
+
 		if ( cons.isPresent() ) {
 			String errorMsg = messageSource.getMessage(CommonEnumException.FECHA_RANGO_EXISTENTE.getMsgKey(), null, new Locale("es"));
 			throw new BusinessException(CommonEnumException.FECHA_RANGO_EXISTENTE.name(), errorMsg);

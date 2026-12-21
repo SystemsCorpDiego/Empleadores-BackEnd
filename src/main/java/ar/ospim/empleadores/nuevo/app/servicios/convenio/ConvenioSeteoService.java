@@ -15,8 +15,6 @@ public interface ConvenioSeteoService {
 	public ConvenioSeteo getVigentePorCuit(String cuit);
 	
 	public List<ConvenioSeteo> getAll();
-	
-	public List<ConvenioSeteo> findVigentes( LocalDate periodo );
 
 	public Boolean validarFechaPago(String cuit, LocalDate fechaPago);
 	
