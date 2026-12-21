@@ -92,6 +92,10 @@ public class ConvenioCuotasCalcularImpl implements ConvenioCuotasCalcular {
 		
 		storage.actualizarModoPago(convenio.getId(), convenio.getCuotasCanti(), convenio.getIntencionDePago());
 		
+		//al grabar las cuotas, tambien grabo los importes para que los intereses queden reflejados
+		storage.actualizarImportes(convenio.getId(), convenio.getImporteDeuda(), convenio.getImporteIntereses(),
+				convenio.getImporteSaldoFavor());
+		
 		return convenio;
 	}
 	
