@@ -47,6 +47,7 @@ public class ConvenioStorageImpl implements ConvenioStorage {
 	 public Convenio get(Integer id) {
 		
 		Convenio convenio = repository.getById(id);
+		//No sacar el Print: Este imprimir fuerza a HIbernate a cargar todo el objeto.-
 		imprimirconvenio(convenio);
 		
 		//imprimirconvenio(convenio);

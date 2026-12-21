@@ -290,7 +290,12 @@ public class ConvenioServiceImpl implements ConvenioService {
 	}
 
 	public void borrarActa(Integer empresaId, Integer convenioId, Integer actaId) {
-		convenioActaRepository.deleteById(actaId);
+		// actaId es el id de ActaMolineros (igual que en asignarActa), no el de ConvenioActa.-
+		List<ConvenioActa> lst = convenioActaRepository.findByConvenioIdAndActaId(convenioId, actaId);
+		if (lst.isEmpty()) {
+			throwRegistroInexistente(" Acta ( " + actaId + ") del Convenio ( " + convenioId + ") ");
+		}
+		convenioActaRepository.deleteAll(lst);
 		actualizarConvenioImportes(convenioId);
 	}
 
@@ -314,8 +319,20 @@ public class ConvenioServiceImpl implements ConvenioService {
 	}
 
 	public void borrarAjuste(Integer empresaId, Integer convenioId, Integer ajusteId) {
-		convenioAjusteRepository.deleteById(ajusteId);
+		// ajusteId es el id de Ajuste (igual que en asignarAjuste), no el de ConvenioAjuste.-
+		List<ConvenioAjuste> lst = convenioAjusteRepository.findByConvenioIdAndAjusteId(convenioId, ajusteId);
+		if (lst.isEmpty()) {
+			throwRegistroInexistente(" Ajuste ( " + ajusteId + ") del Convenio ( " + convenioId + ") ");
+		}
+		convenioAjusteRepository.deleteAll(lst);
 		actualizarConvenioImportes(convenioId);
+	}
+
+	private void throwRegistroInexistente(String descripcion) {
+		String errorMsg = messageSource.getMessage(CommonEnumException.REGISTRO_INEXISTENTE_ID.getMsgKey(), null,
+				new Locale("es"));
+		throw new BusinessException(CommonEnumException.REGISTRO_INEXISTENTE_ID.name(),
+				String.format(errorMsg, descripcion));
 	}
 
 	public ConvenioAjuste asignarAjuste(Integer empresaId, Integer convenioId, Integer ajusteId) {

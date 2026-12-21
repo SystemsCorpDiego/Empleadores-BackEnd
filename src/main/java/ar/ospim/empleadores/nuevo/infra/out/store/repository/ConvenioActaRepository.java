@@ -11,6 +11,7 @@ import ar.ospim.empleadores.nuevo.infra.out.store.repository.entity.ConvenioActa
 public interface ConvenioActaRepository   extends JpaRepository< ConvenioActa, Integer>  {
 
 	List<ConvenioActa> findByConvenioId(Integer convenioId);
+	List<ConvenioActa> findByConvenioIdAndActaId(Integer convenioId, Integer actaId);
 	void deleteByConvenioId(Integer convenioId);
 	
 }
